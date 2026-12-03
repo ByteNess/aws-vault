@@ -3,30 +3,28 @@ name: PR checks
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
-  pull_request_target: # support target PR changes for labelling
-    types: [opened, synchronize, reopened, edited]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: read  # This is required for the label PR action
-  pull-requests: write # This is required for the label PR action
-  #issues: write # Required to create new labels
+  contents: read
 
 jobs:
   validate-pr-title:
-    # Run only when the PR comes from the same repository, not from a fork
-    #if: github.event.pull_request.head.repo.full_name == github.repository
     name: Validate PR
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # Required to add the commit type label
     steps:
       - name: PR Conventional Commit Validation
         uses: ytanikin/pr-conventional-commits@1.5.2
         with:
           task_types: '["feat","fix","docs","test","ci","refactor","perf","chore","revert"]'
-          add_label: 'true'
+          # A fork PR gets a read-only token, so labelling would fail the job
+          add_label: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
           #custom_labels: '{"feat": "feature", "fix": "fix", "docs": "documentation", "test": "test", "ci": "CI/CD", "refactor": "refactor", "perf": "performance", "chore": "chore", "revert": "revert", "wip": "WIP"}'
           #add_scope_label: 'true'
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -36,16 +34,19 @@ jobs:
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           allowed-commit-types: "feat,fix,docs,chore,ci,test,refactor,perf,revert,changelog,build,style,merge"
-  labeler:
-    # Run only when the PR comes from the same repository, not from a fork
-    #if: github.event.pull_request.head.repo.full_name == github.repository
-    name: Label PRs
+  pr-number:
+    # Hands the PR number to the "Label PRs" workflow, which has the write
+    # token a fork PR run cannot get
+    name: Save PR number
     runs-on: ubuntu-latest
     steps:
-      - name: Label PRs
-        id: label-prs
-        uses: actions/labeler@v7
+      - name: Save PR number
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: echo "$PR_NUMBER" > pr-number
+      - name: Upload PR number
+        uses: actions/upload-artifact@v7
         with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          sync-labels: true
-          configuration-path: ".github/labeler.yaml"
+          name: pr-number
+          path: pr-number
+          retention-days: 1
