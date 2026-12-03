@@ -17,13 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write # Required to add the commit type label
+      pull-requests: write
     steps:
       - name: PR Conventional Commit Validation
         uses: ytanikin/pr-conventional-commits@1.5.2
         with:
           task_types: '["feat","fix","docs","test","ci","refactor","perf","chore","revert"]'
-          # A fork PR gets a read-only token, so labelling would fail the job
+          # Fork PRs get a read-only token
           add_label: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
           #custom_labels: '{"feat": "feature", "fix": "fix", "docs": "documentation", "test": "test", "ci": "CI/CD", "refactor": "refactor", "perf": "performance", "chore": "chore", "revert": "revert", "wip": "WIP"}'
           #add_scope_label: 'true'
@@ -35,8 +35,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           allowed-commit-types: "feat,fix,docs,chore,ci,test,refactor,perf,revert,changelog,build,style,merge"
   pr-number:
-    # Hands the PR number to the "Label PRs" workflow, which has the write
-    # token a fork PR run cannot get
+    # Consumed by pr-labeler.yaml
     name: Save PR number
     runs-on: ubuntu-latest
     steps:
