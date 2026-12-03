@@ -1,0 +1,41 @@
+name: Label PRs
+
+# workflow_run gives fork PRs a write token without running their code
+on:
+  workflow_run:
+    workflows: ["PR checks"] # Workflow name in pr.yaml
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  labeler:
+    name: Label PRs
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
+    permissions:
+      actions: read # Download the PR number artifact
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Download PR number
+        uses: actions/download-artifact@v8
+        with:
+          name: pr-number
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Read PR number
+        id: pr
+        # The artifact content is PR-controlled
+        run: |
+          number="$(cat pr-number)"
+          [[ "$number" =~ ^[0-9]+$ ]] || { echo "Invalid PR number"; exit 1; }
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      - name: Label PRs
+        id: label-prs
+        uses: actions/labeler@v7
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          pr-number: ${{ steps.pr.outputs.number }}
+          sync-labels: true
+          configuration-path: ".github/labeler.yaml"
