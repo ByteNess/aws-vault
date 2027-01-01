@@ -12,8 +12,8 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sso v1.41.6
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.6
 	github.com/aws/aws-sdk-go-v2/service/sts v1.57.6
-	github.com/aws/smithy-go v1.33.1
-	github.com/byteness/keyring v1.16.5
+	github.com/aws/smithy-go v1.34.0
+	github.com/byteness/keyring v1.16.6
 	github.com/gofrs/flock v0.13.2
 	github.com/google/go-cmp v0.7.0
 	github.com/mattn/go-isatty v0.0.24
@@ -39,7 +39,7 @@ require (
 	github.com/byteness/percent v0.2.2 // indirect
 	github.com/creack/pty v1.1.24 // indirect
 	github.com/danieljoos/wincred v1.2.3 // indirect
-	github.com/dvsekhvalnov/jose2go v1.15.0 // indirect
+	github.com/dvsekhvalnov/jose2go v1.17.0 // indirect
 	github.com/dylibso/observe-sdk/go v0.0.0-20240828172851-9145d8ad07e1 // indirect
 	github.com/extism/go-sdk v1.7.1 // indirect
 	github.com/gobwas/glob v1.1.0 // indirect
