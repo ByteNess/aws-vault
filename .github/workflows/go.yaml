@@ -61,7 +61,7 @@ jobs:
       - name: Lint
         run: make vet
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           version: v2.14
           args: --max-issues-per-linter=0 --max-same-issues=0
